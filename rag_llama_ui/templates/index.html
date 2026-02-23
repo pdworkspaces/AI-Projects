@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LLaMA RAG Chat</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: auto; }
+        #chat { margin-top: 20px; }
+        .msg { margin-bottom: 10px; }
+        .citations { font-size: 12px; color: gray; }
+    </style>
+</head>
+<body>
+
+<h2>📚 LLaMA RAG Q&A</h2>
+
+<input id="question" style="width:70%">
+<button onclick="ask()">Ask</button>
+
+<div id="chat"></div>
+
+<script>
+async function ask() {
+    const q = document.getElementById("question").value;
+
+    const res = await fetch("/ask", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({question: q})
+    });
+
+    const data = await res.json();
+
+    document.getElementById("chat").innerHTML += `
+        <div class="msg"><b>You:</b> ${q}</div>
+        <div class="msg"><b>AI:</b> ${data.answer}</div>
+        <div class="citations">Sources: ${data.citations.join(", ")}</div>
+        <hr>
+    `;
+}
+</script>
+
+</body>
+</html>
